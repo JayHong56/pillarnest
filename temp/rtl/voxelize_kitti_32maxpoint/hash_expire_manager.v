@@ -39,12 +39,14 @@ module hash_expire_manager #(
     input wire m_axis_expire_tready,
     output wire [2*COORD_WIDTH+BRAM_ADDR_WIDTH_PFE+VN_WIDTH-1:0] m_axis_expire_tdata,
     // fifo almost full -----backpressure
-    output wire hash_stall
+    output wire hash_stall,
+    output wire expire_blocking
 );
     // assign bram_expire_rst_a = ~rst_n;
     localparam ST_EMPTY = 2'b00;
     localparam ST_OCCU = 2'b01;
     localparam ST_TOMB = 2'b10;
+    localparam ST_DRAIN = 2'b11;
 
     localparam integer EW = 2 * COORD_WIDTH + BRAM_ADDR_WIDTH_PFE + VN_WIDTH;
     localparam integer DEPTH = 32;
@@ -54,7 +56,9 @@ module hash_expire_manager #(
     wire                       fifo_out_valid;
     wire [             EW-1:0] fifo_out_data;
     wire [$clog2(DEPTH+1)-1:0] fifo_out_level;
-    hash_expire_fifo_sync #(  // fifo缓存expired事件等待PFN处理
+
+    // fifo缓存expired事件等待PFE处理
+    hash_expire_fifo_sync #(
         .WIDTH(EW),
         .DEPTH(DEPTH)
     ) u_hash_expire_fifo_sync (
@@ -189,6 +193,9 @@ module hash_expire_manager #(
     reg [$clog2(DQ_DEPTH+1)-1:0] dq_count;
     reg                          cand_valid;
     reg [        ADDR_WIDTH-1:0] cand_addr;
+    reg                          cand_pending_valid;
+    reg [        ADDR_WIDTH-1:0] cand_pending_addr;
+    reg [       TIMER_WIDTH-1:0] cand_pending_time;
 
     // ==============================================================
     // 核心修改 1：纯净的 RAM 写入块 (绝对不能有 negedge rst_n)
@@ -274,14 +281,44 @@ module hash_expire_manager #(
     // 控制流水线步进，只有在未扫完且无反压时才工作
     wire flush_run = flushing && (flush_cnt < TABLE_SIZE) && !hash_stall;
 
+    wire normal_cand_valid = cand_pending_valid || cand_valid;
+    wire [ADDR_WIDTH-1:0] normal_cand_addr = cand_pending_valid ? cand_pending_addr : cand_addr;
+    wire [TIMER_WIDTH-1:0] normal_cand_time = cand_pending_valid ? cand_pending_time : time_now;
+
     // 动态选择：正常模式吃 DQ 吐出的 cand_addr，Flush 模式吃扫描计数器 flush_cnt
-    wire eff_cand_valid = flush_run ? 1'b1 : cand_valid;
-    wire [ADDR_WIDTH-1:0] eff_cand_addr = flush_run ? flush_cnt[ADDR_WIDTH-1:0] : cand_addr;
+    wire eff_cand_valid = flush_run ? 1'b1 : normal_cand_valid;
+    wire [ADDR_WIDTH-1:0] eff_cand_addr = flush_run ? flush_cnt[ADDR_WIDTH-1:0] : normal_cand_addr;
+    wire [TIMER_WIDTH-1:0] eff_cand_time = flush_run ? time_now : normal_cand_time;
     // 流水线推进条件：正常的写提交脉冲 OR 正在执行强制扫描
     // wire pipe_advance = write_commit_delayed | flush_run;
-    wire pipe_advance_raw = flush_run | cand_valid | s0_valid | s1_valid;
+    wire pipe_advance_raw = flush_run | normal_cand_valid | s0_valid | s1_valid; // 正常的流水线推进条件
     wire expire_block;
-    wire pipe_advance = pipe_advance_raw && !expire_block;
+    wire pipe_advance = pipe_advance_raw && !expire_block; // 正常流水线推进条件 加上 expired 事件发生时 下游notify不能接
+    assign expire_blocking = expire_block;
+
+    wire normal_cand_consumed = pipe_advance && !flush_run && normal_cand_valid; // pending cand 被消耗的条件 
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            cand_pending_valid <= 1'b0;
+            cand_pending_addr  <= {ADDR_WIDTH{1'b0}};
+            cand_pending_time  <= {TIMER_WIDTH{1'b0}};
+        end else if (frame_end || flush_done) begin
+            cand_pending_valid <= 1'b0;
+            cand_pending_addr  <= {ADDR_WIDTH{1'b0}};
+            cand_pending_time  <= {TIMER_WIDTH{1'b0}};
+        end else if (cand_pending_valid) begin
+            if (normal_cand_consumed) begin
+                cand_pending_valid <= cand_valid;
+                cand_pending_addr  <= cand_addr;
+                cand_pending_time  <= time_now;
+            end
+        end else if (cand_valid && !normal_cand_consumed) begin
+            cand_pending_valid <= 1'b1;
+            cand_pending_addr  <= cand_addr;
+            cand_pending_time  <= time_now;
+        end
+    end
+
     // fifo pop bram 2-stage pipeline
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -324,9 +361,8 @@ module hash_expire_manager #(
 
             s0_valid        <= eff_cand_valid;
             s0_addr         <= eff_cand_addr;
-            s0_time         <= time_now;
+            s0_time         <= eff_cand_time;
             s0_force_expire <= flush_run;  // <--- 如果是 Flush 模式塞进来的点，打上“必死”烙印
-
 
             if (eff_cand_valid) begin
                 a_addr_shadow <= eff_cand_addr[(ADDR_WIDTH-1)-:BUCKET_AW];
@@ -400,6 +436,7 @@ module hash_expire_manager #(
     // 锁存当前正在处理的 task 信息
     reg  [         ADDR_WIDTH-1:0] fsm_task_addr;
     reg  [BRAM_ADDR_WIDTH_PFE-1:0] fsm_task_base_ptr;
+    reg  [         ADDR_WIDTH-1:0] fsm_release_addr;
 
     // 当前读请求如果是最后一行，写完后要通知 PFE 的数据
     // 当前读请求是否是该 voxel 的最后一行
@@ -419,10 +456,11 @@ module hash_expire_manager #(
     wire                           task_pop_safe = task_pop && !task_empty;
 
     wire                           task_can_push = !task_full || task_pop;
-    wire                           expire_accept = s1_valid && expired && task_can_push;
+    wire                           release_valid;
+    wire                           expire_accept = s1_valid && expired && task_can_push && !notify_push;
     wire                           task_push = expire_accept;
 
-    assign expire_block = s1_valid && expired && !task_can_push;
+    assign expire_block = s1_valid && expired && (!task_can_push || notify_push);
     assign task_almost_full = (task_count >= TASK_DEPTH - 3);
     assign task_almost_empty = (task_count <= 3);
     // 独立 RAM 写入逻辑
@@ -477,6 +515,7 @@ module hash_expire_manager #(
 
             fsm_task_addr     <= {ADDR_WIDTH{1'b0}};
             fsm_task_base_ptr <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
+            fsm_release_addr  <= {ADDR_WIDTH{1'b0}};
             fsm_copy_rows     <= 3'd0;
             fsm_next_row_idx  <= 2'd0;
 
@@ -492,6 +531,7 @@ module hash_expire_manager #(
 
             fsm_task_addr     <= {ADDR_WIDTH{1'b0}};
             fsm_task_base_ptr <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
+            fsm_release_addr  <= {ADDR_WIDTH{1'b0}};
             fsm_copy_rows     <= 3'd0;
             fsm_next_row_idx  <= 2'd0;
 
@@ -516,6 +556,7 @@ module hash_expire_manager #(
                         // 锁存当前 task
                         fsm_task_addr        <= task_addr;
                         fsm_task_base_ptr    <= task_base_ptr;
+                        fsm_release_addr     <= task_addr;
                         fsm_task_notify_data <= {task_kx, task_ky, task_base_ptr, task_pn};
                         fsm_copy_rows        <= task_copy_rows;
                         fsm_next_row_idx     <= 2'd1;
@@ -555,6 +596,7 @@ module hash_expire_manager #(
 
                         // 读 BRAM_A 的当前 row
                         fsm_read_addr <= (fsm_task_addr * EXPEND_VOXEL_ROW) + fsm_next_row_idx;
+                        fsm_release_addr <= fsm_task_addr;
 
                         // 写 BRAM_B 的 base + row_idx 行
                         fsm_write_addr <= fsm_task_base_ptr + {{(BRAM_ADDR_WIDTH_PFE - 2) {1'b0}}, fsm_next_row_idx};
@@ -598,29 +640,33 @@ module hash_expire_manager #(
     reg [BRAM_ADDR_WIDTH_PFE-1:0] fsm_write_addr_d1;
     reg                           fsm_read_last_d1;
     reg [                 EW-1:0] fsm_notify_data_d1;
+    reg [         ADDR_WIDTH-1:0] fsm_release_addr_d1;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            fsm_read_en_d1       <= 1'b0;
-            fsm_write_addr_d1    <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
-            fsm_read_last_d1     <= 1'b0;
+            fsm_read_en_d1      <= 1'b0;
+            fsm_write_addr_d1   <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
+            fsm_read_last_d1    <= 1'b0;
+            fsm_release_addr_d1 <= {ADDR_WIDTH{1'b0}};
 
-            bram_expire_wr_b     <= 1'b0;
-            bram_expire_addr_b   <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
+            bram_expire_wr_b    <= 1'b0;
+            bram_expire_addr_b  <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
 
         end else if (flush_done) begin
-            fsm_read_en_d1       <= 1'b0;
-            fsm_write_addr_d1    <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
-            fsm_read_last_d1     <= 1'b0;
+            fsm_read_en_d1      <= 1'b0;
+            fsm_write_addr_d1   <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
+            fsm_read_last_d1    <= 1'b0;
+            fsm_release_addr_d1 <= {ADDR_WIDTH{1'b0}};
 
-            bram_expire_wr_b     <= 1'b0;
-            bram_expire_addr_b   <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
+            bram_expire_wr_b    <= 1'b0;
+            bram_expire_addr_b  <= {BRAM_ADDR_WIDTH_PFE{1'b0}};
 
         end else begin
-            fsm_read_en_d1     <= fsm_read_en;
-            fsm_write_addr_d1  <= fsm_write_addr;
-            fsm_read_last_d1   <= fsm_read_last;
-            fsm_notify_data_d1 <= fsm_notify_data;
+            fsm_read_en_d1      <= fsm_read_en;
+            fsm_write_addr_d1   <= fsm_write_addr;
+            fsm_read_last_d1    <= fsm_read_last;
+            fsm_notify_data_d1  <= fsm_notify_data;
+            fsm_release_addr_d1 <= fsm_release_addr;
 
             if (fsm_read_en_d1) begin
                 bram_expire_wr_b     <= 1'b1;
@@ -638,7 +684,7 @@ module hash_expire_manager #(
     // 因此 PFE 不会早于 BRAM_B 写完成。
     assign notify_push      = fsm_read_en_d1 && fsm_read_last_d1;
     assign notify_push_data = fsm_notify_data_d1;
-
+    assign release_valid    = notify_push;
 
     // -------------------------------------------------------------------------
     // Hash Tombstone (墓碑) 写入逻辑，与 BRAM 搬运完全并行，不受阻塞影响
@@ -655,11 +701,16 @@ module hash_expire_manager #(
             b_addr     <= {BUCKET_AW{1'b0}};
 
         end else begin
-            if (expire_accept) begin  // task can_accept 的时候才处理expired事件
+            if (release_valid) begin
+                kill_valid <= 1'b1;
+                b_we       <= fsm_release_addr_d1[BUCKET_SLOT_WIDTH-1:0];
+                b_addr     <= fsm_release_addr_d1[ADDR_WIDTH-1-:BUCKET_AW];
+                b_wdata    <= {ST_TOMB, {COORD_WIDTH{1'b0}}, {COORD_WIDTH{1'b0}}, {VN_WIDTH{1'b0}}, {TIMER_WIDTH{1'b0}}};
+            end else if (expire_accept) begin  // task can_accept 的时候才处理expired事件
                 kill_valid <= 1'b1;
                 b_we       <= s1_addr[BUCKET_SLOT_WIDTH-1:0];
                 b_addr     <= s1_addr[ADDR_WIDTH-1-:BUCKET_AW];
-                b_wdata    <= {ST_TOMB, {COORD_WIDTH{1'b0}}, {COORD_WIDTH{1'b0}}, {VN_WIDTH{1'b0}}, {TIMER_WIDTH{1'b0}}};
+                b_wdata    <= {ST_DRAIN, r_key_x, r_key_y, r_pn, r_ts};
             end else begin
                 kill_valid <= 1'b0;
                 b_we       <= {BUCKET_SLOT_WIDTH{1'b0}};

@@ -1,0 +1,9 @@
+{
+  "reference_shape_dtype_match": true,
+  "both_captures_identical": true,
+  "capture_sha256": "b0960cbb2543f95e98ec15fb278d4a8d93cbf83118a2508f43707542ebc15963",
+  "rtl_decimal_csv_matches_all_channels": true,
+  "changed_channel_values": 357,
+  "changed_coordinates": 43,
+  "max_ge_latest_everywhere": true
+}

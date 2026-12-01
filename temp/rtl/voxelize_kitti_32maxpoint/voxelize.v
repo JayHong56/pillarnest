@@ -10,14 +10,15 @@ module voxelize #(
     parameter integer BRAM_ADDR_WIDTH_PFE = 8,
     parameter MEM_WEIGHT_FILE = "E:\\mmdetection3d\\my_output_parameters\\pfn_layer_fused_int_kitti_hardware\\pfn_weight.mem",
     parameter MEM_BIAS_FILE = "E:\\mmdetection3d\\my_output_parameters\\pfn_layer_fused_int_kitti_hardware\\pfn_bias.mem",
-    parameter MEM_BIAS_RELU_FILE = "E:\\mmdetection3d\\my_output_parameters\\pfn_layer_fused_int_kitti_hardware\\bias_relu.mem"
+    parameter MEM_BIAS_RELU_FILE = "E:\\mmdetection3d\\my_output_parameters\\pfn_layer_fused_int_kitti_hardware\\bias_relu.mem",
+    parameter integer MEM_FILE_LENGTH = 116000,
+    parameter MEM_POINTS_FILE = "E:\\mmdetection3d\\data\\kitti\\scripts\\data\\points_sim_bin.txt"
 
 ) (
     input wire clk_p,
     input wire clk_n,
     input wire rst_n
 );
-    localparam integer MEM_FILE_LENGTH = 116000;
     reg                          dram_read_en = 1'b1;
     reg                          dram_write_en = 1'b0;
     wire [DRAM_ADDR_WIDTH - 1:0] dram_write_size = MEM_FILE_LENGTH;
@@ -26,7 +27,7 @@ module voxelize #(
     dram #(
         .DATA_WIDTH     (DRAM_DATA_WIDTH),
         .ADDR_WIDTH     (DRAM_ADDR_WIDTH),                                                      // 65536 depth
-        .MEM_FILE       ("E:\\mmdetection3d\\data\\kitti\\scripts\\data\\points_sim_bin.txt"),
+        .MEM_FILE       (MEM_POINTS_FILE),
         .MEM_FILE_LENGTH(MEM_FILE_LENGTH)
     ) u_pointcloud_dram (
         .clk          (clk_p),
@@ -126,7 +127,7 @@ module voxelize #(
     localparam [PT_WIDTH-1:0] THRESHOLD_BOUDARY_Z_LOW = 16'h3000;  // abs(-3)m
     localparam [PT_WIDTH-1:0] THRESHOLD_BOUDARY_Z_HIGH = 16'h1000;  // 1m
     localparam integer PRE_LAT = 0;  // 预处理固定延迟（拍数占位）
-    localparam [15:0] LIFE_CYCLE = 16'd200;
+    localparam [15:0] LIFE_CYCLE = 16'd150;
     wire                                                  bram_voxelpoint_clk;
     wire                                                  bram_voxelpoint_rst;
     wire                                                  bram_voxelpoint_wr;

@@ -1,0 +1,33 @@
+{
+  "reduction": "latest",
+  "shape_chw": [
+    64,
+    496,
+    432
+  ],
+  "dtype": "float32",
+  "dequantization": "signed int16 / 256",
+  "channel_order": "channel c = data[16*c +: 16]",
+  "coordinate_mapping": "image[c, voxel_y, voxel_x]; no axis flip",
+  "records": 15301,
+  "unique_coordinates": 15217,
+  "duplicate_records": 84,
+  "value_min": 0.0,
+  "value_max": 15.0703125,
+  "simulation": {
+    "complete": true,
+    "records": 15301,
+    "axis_records": 15301,
+    "input_points": 109347,
+    "time_ns": 1021100.0
+  },
+  "audit": {
+    "pfns": 15301,
+    "channel_values_checked": 979264,
+    "packed_pfn_matches_rtl_decimal_csv": true,
+    "npy_matches_independent_decimal_reconstruction": true,
+    "axis_packets_match_pfn_multiset": true,
+    "axis_npy_matches_pfn_npy": true,
+    "axis_npy_differing_values": 0
+  }
+}

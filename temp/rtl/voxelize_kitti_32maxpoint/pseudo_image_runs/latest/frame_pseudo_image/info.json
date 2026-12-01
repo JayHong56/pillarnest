@@ -1,0 +1,31 @@
+{
+  "reduction": "latest",
+  "shape_chw": [
+    64,
+    496,
+    432
+  ],
+  "dtype": "float32",
+  "dequantization": "signed int16 / 256",
+  "channel_order": "channel c = data[16*c +: 16]",
+  "coordinate_mapping": "image[c, voxel_y, voxel_x]; no axis flip",
+  "records": 14100,
+  "unique_coordinates": 14055,
+  "duplicate_records": 45,
+  "value_min": 0.0,
+  "value_max": 15.09375,
+  "frame_id": "frame",
+  "simulator": "verilator",
+  "input_files": {
+    "POINTS_FILE": "/mnt/e/mmdetection3d/data/kitti/scripts/data/points_sim_bin.txt",
+    "WEIGHT_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_weight.mem",
+    "BIAS_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_bias.mem",
+    "BIAS_RELU_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/bias_relu.mem"
+  },
+  "input_points": 115968,
+  "simulation": {
+    "complete": true,
+    "records": 14100,
+    "time_ns": 1405222.5
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "frame": "000033",
+  "life_cycle": 150,
+  "previous_run": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/pseudo_image_runs_000033",
+  "hardware_reference_unchanged": true,
+  "raw_captures_identical": true,
+  "raw_capture_sha256": "14dd3a65bc619edaa3fc6584a5890ede43b63a8cfc54506bd09eab87fc4e4e92",
+  "simulation": {
+    "latest": {
+      "reduction": "latest",
+      "shape_chw": [
+        64,
+        496,
+        432
+      ],
+      "dtype": "float32",
+      "dequantization": "signed int16 / 256",
+      "channel_order": "channel c = data[16*c +: 16]",
+      "coordinate_mapping": "image[c, voxel_y, voxel_x]; no axis flip",
+      "records": 15301,
+      "unique_coordinates": 15217,
+      "duplicate_records": 84,
+      "value_min": 0.0,
+      "value_max": 15.0703125,
+      "frame_id": "000033",
+      "simulator": "verilator",
+      "input_files": {
+        "POINTS_FILE": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/sim_inputs/000033/points_sim_bin.txt",
+        "WEIGHT_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_weight.mem",
+        "BIAS_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_bias.mem",
+        "BIAS_RELU_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/bias_relu.mem"
+      },
+      "input_points": 109347,
+      "simulation": {
+        "complete": true,
+        "records": 15301,
+        "time_ns": 1224627.5
+      }
+    },
+    "max": {
+      "reduction": "max",
+      "shape_chw": [
+        64,
+        496,
+        432
+      ],
+      "dtype": "float32",
+      "dequantization": "signed int16 / 256",
+      "channel_order": "channel c = data[16*c +: 16]",
+      "coordinate_mapping": "image[c, voxel_y, voxel_x]; no axis flip",
+      "records": 15301,
+      "unique_coordinates": 15217,
+      "duplicate_records": 84,
+      "value_min": 0.0,
+      "value_max": 15.0703125,
+      "frame_id": "000033",
+      "simulator": "verilator",
+      "input_files": {
+        "POINTS_FILE": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/sim_inputs/000033/points_sim_bin.txt",
+        "WEIGHT_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_weight.mem",
+        "BIAS_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_bias.mem",
+        "BIAS_RELU_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/bias_relu.mem"
+      },
+      "input_points": 109347,
+      "simulation": {
+        "complete": true,
+        "records": 15301,
+        "time_ns": 1224627.5
+      }
+    }
+  },
+  "comparisons": {
+    "latest": {
+      "coordinates": {
+        "total": 214272,
+        "reference_nonzero": 15217,
+        "candidate_nonzero": 15217,
+        "nonzero_union": 15217,
+        "nonzero_intersection": 15217,
+        "nonzero_mask_iou": 1.0,
+        "changed": 155,
+        "changed_percent_of_grid": 0.07233796296296297,
+        "changed_percent_of_nonzero_union": 1.018597621081685,
+        "mean_cosine_both_nonzero": 0.9996266712155258,
+        "cosine_valid_coordinates": 15217
+      },
+      "nonzero_scope": {
+        "elements": 973888,
+        "changed_elements": 5140,
+        "changed_percent": 0.5277814286653085,
+        "increased_elements": 3757,
+        "decreased_elements": 1383,
+        "reference_nonzero_elements": 506373,
+        "candidate_nonzero_elements": 508123,
+        "mae": 0.0007782473767517415,
+        "mse": 0.00030622542151219036,
+        "rmse": 0.017499297743400744,
+        "mean_delta": 0.0004120605051607577,
+        "max_abs_delta": 2.73046875,
+        "l1_delta": 757.92578125,
+        "l2_delta": 17.26931565829011,
+        "relative_l2_to_reference": 0.03338946475531145,
+        "cosine_similarity": 0.9994429128059286
+      },
+      "worst_element": {
+        "channel": 33,
+        "voxel_x": 13,
+        "voxel_y": 234,
+        "reference": 5.3046875,
+        "candidate": 2.57421875,
+        "delta": -2.73046875
+      }
+    },
+    "max": {
+      "coordinates": {
+        "total": 214272,
+        "reference_nonzero": 15217,
+        "candidate_nonzero": 15217,
+        "nonzero_union": 15217,
+        "nonzero_intersection": 15217,
+        "nonzero_mask_iou": 1.0,
+        "changed": 236,
+        "changed_percent_of_grid": 0.11014038231780167,
+        "changed_percent_of_nonzero_union": 1.5508970230663075,
+        "mean_cosine_both_nonzero": 0.999262268571223,
+        "cosine_valid_coordinates": 15217
+      },
+      "nonzero_scope": {
+        "elements": 973888,
+        "changed_elements": 5751,
+        "changed_percent": 0.5905196490766905,
+        "increased_elements": 4375,
+        "decreased_elements": 1376,
+        "reference_nonzero_elements": 506373,
+        "candidate_nonzero_elements": 508332,
+        "mae": 0.001018605643051357,
+        "mse": 0.00046666633474095904,
+        "rmse": 0.021602461312104207,
+        "mean_delta": 0.0006539589896374121,
+        "max_abs_delta": 2.73046875,
+        "l1_delta": 992.0078125,
+        "l2_delta": 21.318553970853724,
+        "relative_l2_to_reference": 0.04121848951798617,
+        "cosine_similarity": 0.9991518262948131
+      },
+      "worst_element": {
+        "channel": 33,
+        "voxel_x": 13,
+        "voxel_y": 234,
+        "reference": 5.3046875,
+        "candidate": 2.57421875,
+        "delta": -2.73046875
+      }
+    }
+  },
+  "improvement_percent": {
+    "latest": {
+      "mae": 31.174156566032785,
+      "rmse": 27.14860310196694
+    },
+    "max": {
+      "mae": 15.791323608895901,
+      "rmse": 13.753120477771796
+    }
+  },
+  "latest_vs_max": {
+    "coordinates": {
+      "total": 214272,
+      "reference_nonzero": 15217,
+      "candidate_nonzero": 15217,
+      "nonzero_union": 15217,
+      "nonzero_intersection": 15217,
+      "nonzero_mask_iou": 1.0,
+      "changed": 84,
+      "changed_percent_of_grid": 0.03920250896057348,
+      "changed_percent_of_nonzero_union": 0.5520141946507195,
+      "mean_cosine_both_nonzero": 0.9996352767310207,
+      "cosine_valid_coordinates": 15217
+    },
+    "nonzero_scope": {
+      "elements": 973888,
+      "changed_elements": 621,
+      "changed_percent": 0.0637650325294079,
+      "increased_elements": 621,
+      "decreased_elements": 0,
+      "reference_nonzero_elements": 508123,
+      "candidate_nonzero_elements": 508332,
+      "mae": 0.0002418984844766544,
+      "mse": 0.00016080585017721013,
+      "rmse": 0.01268092465781617,
+      "mean_delta": 0.0002418984844766544,
+      "max_abs_delta": 2.0390625,
+      "l1_delta": 235.58203125,
+      "l2_delta": 12.51426737038101,
+      "relative_l2_to_reference": 0.024185168541518153,
+      "cosine_similarity": 0.9997078415139627
+    }
+  }
+}

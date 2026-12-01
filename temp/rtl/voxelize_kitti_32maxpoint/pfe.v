@@ -454,8 +454,6 @@ module pfe #(
     wire signed [SUM_XY_WIDTH+ST3_SCALE-1:0] temp_mult_x;
     wire signed [SUM_XY_WIDTH+ST3_SCALE-1:0] temp_mult_y;
     wire signed [SUM_Z_WIDTH +ST3_SCALE-1:0] temp_mult_z;
-    wire signed [COORD_WIDTH+ST3_SCALE -1:0] temp_mult_voxel_x;
-    wire signed [COORD_WIDTH+ST3_SCALE -1:0] temp_mult_voxel_y;
     wire signed [COORD_WIDTH+ST3_SCALE -1:0] temp_sub_voxel_x;
     wire signed [COORD_WIDTH+ST3_SCALE -1:0] temp_sub_voxel_y;
 
@@ -661,7 +659,7 @@ module pfe #(
     wire signed [PT_WIDTH_Z-1:0] cur_z_cluster_q412 = sub_q412_sat(cur_z_q412, st4_mean_z);
     wire signed [PT_WIDTH_XY-1:0] cur_x_vcenter_q812 = sub_q812_sat(cur_x_q812, st4_vx_fixxy);
     wire signed [PT_WIDTH_XY-1:0] cur_y_vcenter_q812 = sub_q812_sat(cur_y_q812, st4_vy_fixxy);
-
+    
     wire [PT_WIDTH-1:0] cur_x_cluster_q115 = q812_to_q115_sat(cur_x_cluster_q812);
     wire [PT_WIDTH-1:0] cur_y_cluster_q115 = q812_to_q115_sat(cur_y_cluster_q812);
     wire [PT_WIDTH-1:0] cur_x_vcenter_q115 = q812_to_q115_sat(cur_x_vcenter_q812);
@@ -677,7 +675,7 @@ module pfe #(
         cur_z_cluster_q412,
         cur_x_vcenter_q115,
         cur_y_vcenter_q115
-    };
+    }; // 与 x y 有关的都是 Q8.12 -> Q1.15，z 相关是 Q4.12，intensity 是 Q1.15。
 
     // Stage 6: 无 FIFO 逐点序列化输出
     // 当前正在发送的完整 pillar 直接来自 Stage4。

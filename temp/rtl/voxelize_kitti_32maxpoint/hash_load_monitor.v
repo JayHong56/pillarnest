@@ -6,6 +6,7 @@ module hash_load_monitor #(
 ) (
     input  wire                  clk,
     input  wire                  rst_n,
+    input  wire                  clear,
 
     // 分配新槽位事件 (顶层请接入 action_free)
     input  wire                  alloc_valid,
@@ -36,7 +37,7 @@ module hash_load_monitor #(
     integer i;
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
+        if (!rst_n || clear) begin
             total_load         <= 0;
             total_full_buckets <= 0;
             debug_addr         <= 0;
@@ -50,9 +51,13 @@ module hash_load_monitor #(
             // 1. 全局总容量更新 (Total Load)
             // ==========================================
             if (alloc_valid && !kill_valid) begin
-                total_load <= total_load + 1'b1;
+                if (total_load < BUCKETS * MAX_SLOTS) begin
+                    total_load <= total_load + 1'b1;
+                end
             end else if (!alloc_valid && kill_valid) begin
-                total_load <= total_load - 1'b1;
+                if (total_load != 0) begin
+                    total_load <= total_load - 1'b1;
+                end
             end
             // 如果 alloc 和 kill 同时发生，total_load 保持不变
 
@@ -66,17 +71,21 @@ module hash_load_monitor #(
             end else begin
                 // 处理 Alloc
                 if (alloc_valid) begin
-                    bucket_load[alloc_bucket] <= bucket_load[alloc_bucket] + 1'b1;
+                    if (bucket_load[alloc_bucket] < MAX_SLOTS) begin
+                        bucket_load[alloc_bucket] <= bucket_load[alloc_bucket] + 1'b1;
+                    end
                     debug_addr <= alloc_bucket;
-                    debug_load <= bucket_load[alloc_bucket] + 1'b1;
+                    debug_load <= (bucket_load[alloc_bucket] < MAX_SLOTS) ? bucket_load[alloc_bucket] + 1'b1 : bucket_load[alloc_bucket];
                 end
                 
                 // 处理 Kill
                 if (kill_valid) begin
-                    bucket_load[kill_bucket] <= bucket_load[kill_bucket] - 1'b1;
+                    if (bucket_load[kill_bucket] != 0) begin
+                        bucket_load[kill_bucket] <= bucket_load[kill_bucket] - 1'b1;
+                    end
                     if (!alloc_valid) begin // 只有单纯 kill 时才把 debug 视角切给它
                         debug_addr <= kill_bucket;
-                        debug_load <= bucket_load[kill_bucket] - 1'b1;
+                        debug_load <= (bucket_load[kill_bucket] != 0) ? bucket_load[kill_bucket] - 1'b1 : bucket_load[kill_bucket];
                     end
                 end
 
@@ -87,7 +96,9 @@ module hash_load_monitor #(
                 end else if (alloc_makes_full) begin
                     total_full_buckets <= total_full_buckets + 1'b1;
                 end else if (kill_makes_not_full) begin
-                    total_full_buckets <= total_full_buckets - 1'b1;
+                    if (total_full_buckets != 0) begin
+                        total_full_buckets <= total_full_buckets - 1'b1;
+                    end
                 end
             end
         end

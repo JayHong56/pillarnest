@@ -38,6 +38,7 @@ module hash_bucket_table #(
     localparam ST_EMPTY = 2'b00;
     localparam ST_OCCU = 2'b01;
     localparam ST_TOMB = 2'b10;
+    localparam ST_DRAIN = 2'b11;
     localparam BUCKET_AW = $clog2(BUCKETS);
     localparam ENTRY_WIDTH = 2 + COORD_WIDTH + COORD_WIDTH + VN_WIDTH + TIMER_WIDTH;
     localparam integer CAM_DEPTH = 16;
@@ -91,6 +92,8 @@ module hash_bucket_table #(
     
     reg we0_a_shadow, we1_a_shadow, we2_a_shadow, we3_a_shadow;
     wire [ENTRY_WIDTH-1:0] rdata0_a_shadow, rdata1_a_shadow, rdata2_a_shadow, rdata3_a_shadow;
+    wire expire_blocking;
+    wire shadow_read_en = !expire_blocking;
     hash_bucket_array_shadow #(
         .ENTRY_WIDTH(ENTRY_WIDTH),
         .BUCKETS    (BUCKETS),
@@ -100,10 +103,10 @@ module hash_bucket_table #(
         .rst_n   (rst_n),
         // Port A
         .a_addr  (a_addr_shadow),
-        .en0_a   (1'b1),
-        .en1_a   (1'b1),
-        .en2_a   (1'b1),
-        .en3_a   (1'b1),
+        .en0_a   (shadow_read_en),
+        .en1_a   (shadow_read_en),
+        .en2_a   (shadow_read_en),
+        .en3_a   (shadow_read_en),
         .rdata0_a(rdata0_a_shadow),
         .rdata1_a(rdata1_a_shadow),
         .rdata2_a(rdata2_a_shadow),
@@ -352,6 +355,7 @@ module hash_bucket_table #(
         .a_addr_shadow       (a_addr_shadow),
         .a_we_shadow         (a_we_shadow),
         .a_rdata_shadow      (a_rdata_shadow),
+        
         .b_wdata             (kill_wdata),
         .b_addr              (kill_addr_bucket),
         .b_we                (kill_we_bucket),
@@ -365,7 +369,8 @@ module hash_bucket_table #(
         .m_axis_expire_tvalid(m_axis_expire_tvalid),
         .m_axis_expire_tready(m_axis_expire_tready),
         .m_axis_expire_tdata (m_axis_expire_tdata),
-        .hash_stall          (hash_stall)
+        .hash_stall          (hash_stall),
+        .expire_blocking     (expire_blocking)
     );
 
     integer i;
@@ -866,6 +871,7 @@ module hash_bucket_table #(
 
     wire kill_test = kill_addr == 8'd158;
     wire [31:0] current_total_load;
+    wire monitor_kill_valid = action_kill && (kill_wdata[ENTRY_WIDTH-1-:2] == ST_TOMB);
     hash_load_monitor #(
         .BUCKETS   (BUCKETS),
         .BUCKET_AW (BUCKET_AW),
@@ -874,14 +880,15 @@ module hash_bucket_table #(
     ) u_hash_load_monitor (
         .clk  (clk),
         .rst_n(rst_n),
+        .clear(flush_done),
 
         // 【关键修复】：只捕捉真正分配新槽位的动作，避免将 hit 更新算作负载
         .alloc_valid (action_free),
-        .alloc_bucket(shared_write_addr_bucket),
+        .alloc_bucket(free_eval_bucket),
 
-        // 捕捉由于 expired 产生的清理动作
-        .kill_valid(kill_write),
-        .kill_addr (kill_write_addr), // 这里应接入传给 manager 的真实写入墓碑地址
+        // 只有 ST_TOMB 表示 slot 真正可复用；ST_DRAIN 仍然算占用。
+        .kill_valid(monitor_kill_valid),
+        .kill_addr (kill_addr),
 
         .debug_addr        (),
         .debug_load        (),

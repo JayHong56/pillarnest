@@ -1,12 +1,24 @@
 `timescale 1ns / 1ps
 
-module tb_voxelize;
+module tb_voxelize #(
+    parameter MEM_WEIGHT_FILE = "E:\\mmdetection3d\\my_output_parameters\\pfn_layer_fused_int_kitti_hardware\\pfn_weight.mem",
+    parameter MEM_BIAS_FILE = "E:\\mmdetection3d\\my_output_parameters\\pfn_layer_fused_int_kitti_hardware\\pfn_bias.mem",
+    parameter MEM_BIAS_RELU_FILE = "E:\\mmdetection3d\\my_output_parameters\\pfn_layer_fused_int_kitti_hardware\\bias_relu.mem",
+    parameter integer MEM_FILE_LENGTH = 116000,
+    parameter MEM_POINTS_FILE = "E:\\mmdetection3d\\data\\kitti\\scripts\\data\\points_sim_bin.txt"
+);
 
     reg clk;
     reg rst_n;
 
     // DUT
-    voxelize_3oc dut (
+    voxelize #(
+        .MEM_WEIGHT_FILE(MEM_WEIGHT_FILE),
+        .MEM_BIAS_FILE(MEM_BIAS_FILE),
+        .MEM_BIAS_RELU_FILE(MEM_BIAS_RELU_FILE),
+        .MEM_FILE_LENGTH(MEM_FILE_LENGTH),
+        .MEM_POINTS_FILE(MEM_POINTS_FILE)
+    ) dut (
         .clk_p  (clk),
         .clk_n  (~clk),
         .rst_n(rst_n)

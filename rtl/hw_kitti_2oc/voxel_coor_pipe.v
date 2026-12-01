@@ -435,7 +435,10 @@ module voxel_coor_pipe #(
             bram_voxelpoint_wr   <= 1'b0;
             bram_voxelpoint_bwen <= {BRAM_DATA_WIDTH / BYTE_WIDTH{1'b0}};
             // 只有当 hash_busy 且我们确实在上一拍 pop 过（对齐）才写
-            if (pipe_bram_stall) begin
+            if (pipe_bram_stall) begin 
+                // 采用1周期的ready_delay是由于当hash_table.st1周期发生stall，那么
+                // 这个周期的action将 【请求保持、拉低】，给高优先级的 kill_stall 进行 
+                
                 // hash_found 表示 hit 或者新插入成功；table_full 时 found=0
                 // 同时加一个上限：每体素最多 20 点
                 if (!pproc_drop_d3 && (hash_out_point_number <= MAX_VOXEL_NUM[VN_WIDTH-1:0]) && (hash_out_point_number != {VN_WIDTH{1'b0}})) begin

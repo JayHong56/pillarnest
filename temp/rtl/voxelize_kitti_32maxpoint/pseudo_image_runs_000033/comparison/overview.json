@@ -1,0 +1,297 @@
+{
+  "frame": "000033",
+  "hardware_file": "/mnt/e/verilog/board/lwIP/lwIP/outputs_img/000033_pseudo_image/pseudo_image_64ch.npy",
+  "hardware_sha256": "ad17f4d99437121c904dd50829bfcbd757a43faa0e44f20a2cf17dffc56dffb3",
+  "input_conversion": {
+    "source": "/mnt/e/mmdetection3d/data/kitti/training/velodyne_resorted/000033.bin",
+    "output": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/sim_inputs/000033/points_sim_bin.txt",
+    "source_bytes": 1749552,
+    "points": 109347,
+    "source_sha256": "a4e977084b65e66dc668e1560c517a3d5e8d4cac09600fd2c9e8df3d5cb6562f",
+    "packing": "little-endian float32 XYZI -> {x,y,z,intensity}, x at bits 127:96",
+    "point_order": "unchanged"
+  },
+  "simulation": {
+    "latest": {
+      "reduction": "latest",
+      "shape_chw": [
+        64,
+        496,
+        432
+      ],
+      "dtype": "float32",
+      "dequantization": "signed int16 / 256",
+      "channel_order": "channel c = data[16*c +: 16]",
+      "coordinate_mapping": "image[c, voxel_y, voxel_x]; no axis flip",
+      "records": 15249,
+      "unique_coordinates": 15212,
+      "duplicate_records": 37,
+      "value_min": 0.0,
+      "value_max": 15.0703125,
+      "frame_id": "000033",
+      "simulator": "verilator",
+      "input_files": {
+        "POINTS_FILE": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/sim_inputs/000033/points_sim_bin.txt",
+        "WEIGHT_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_weight.mem",
+        "BIAS_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_bias.mem",
+        "BIAS_RELU_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/bias_relu.mem"
+      },
+      "input_points": 109347,
+      "simulation": {
+        "complete": true,
+        "records": 15249,
+        "time_ns": 1225757.5
+      }
+    },
+    "max": {
+      "reduction": "max",
+      "shape_chw": [
+        64,
+        496,
+        432
+      ],
+      "dtype": "float32",
+      "dequantization": "signed int16 / 256",
+      "channel_order": "channel c = data[16*c +: 16]",
+      "coordinate_mapping": "image[c, voxel_y, voxel_x]; no axis flip",
+      "records": 15249,
+      "unique_coordinates": 15212,
+      "duplicate_records": 37,
+      "value_min": 0.0,
+      "value_max": 15.0703125,
+      "frame_id": "000033",
+      "simulator": "verilator",
+      "input_files": {
+        "POINTS_FILE": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/sim_inputs/000033/points_sim_bin.txt",
+        "WEIGHT_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_weight.mem",
+        "BIAS_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_bias.mem",
+        "BIAS_RELU_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/bias_relu.mem"
+      },
+      "input_points": 109347,
+      "simulation": {
+        "complete": true,
+        "records": 15249,
+        "time_ns": 1225757.5
+      }
+    }
+  },
+  "hardware_only_coordinates": [
+    {
+      "voxel_x": 93,
+      "voxel_y": 178,
+      "hardware_nonzero_channels": 32,
+      "hardware_max_value": 2.34375
+    },
+    {
+      "voxel_x": 13,
+      "voxel_y": 234,
+      "hardware_nonzero_channels": 50,
+      "hardware_max_value": 5.3046875
+    },
+    {
+      "voxel_x": 49,
+      "voxel_y": 292,
+      "hardware_nonzero_channels": 31,
+      "hardware_max_value": 1.5625
+    },
+    {
+      "voxel_x": 355,
+      "voxel_y": 339,
+      "hardware_nonzero_channels": 37,
+      "hardware_max_value": 2.015625
+    },
+    {
+      "voxel_x": 194,
+      "voxel_y": 456,
+      "hardware_nonzero_channels": 29,
+      "hardware_max_value": 0.94140625
+    }
+  ],
+  "simulation_only_coordinates": [],
+  "duplicated_coordinates": 37,
+  "comparisons": {
+    "hardware_vs_latest": {
+      "coordinates": {
+        "total": 214272,
+        "reference_nonzero": 15217,
+        "candidate_nonzero": 15212,
+        "nonzero_union": 15217,
+        "nonzero_intersection": 15212,
+        "nonzero_mask_iou": 0.9996714201222318,
+        "changed": 215,
+        "changed_percent_of_grid": 0.1003397550776583,
+        "changed_percent_of_nonzero_union": 1.4128934744036274,
+        "mean_cosine_both_nonzero": 0.9993055869890747,
+        "cosine_valid_coordinates": 15212
+      },
+      "nonzero_scope": {
+        "elements": 973888,
+        "changed_elements": 6278,
+        "changed_percent": 0.6446326476966551,
+        "increased_elements": 4489,
+        "decreased_elements": 1789,
+        "reference_nonzero_elements": 506373,
+        "candidate_nonzero_elements": 508114,
+        "mae": 0.0011307487680821615,
+        "mse": 0.0005769862634809602,
+        "rmse": 0.024020538367841803,
+        "mean_delta": 0.000506238429110945,
+        "max_abs_delta": 5.3046875,
+        "l1_delta": 1101.22265625,
+        "l2_delta": 23.704851785424548,
+        "relative_l2_to_reference": 0.04583229172948494,
+        "cosine_similarity": 0.9989505671931898
+      },
+      "all_scope": {
+        "elements": 13713408,
+        "changed_elements": 6278,
+        "changed_percent": 0.0457800132541816,
+        "increased_elements": 4489,
+        "decreased_elements": 1789,
+        "reference_nonzero_elements": 506373,
+        "candidate_nonzero_elements": 508114,
+        "mae": 8.030262471954455e-05,
+        "mse": 4.097595566098123e-05,
+        "rmse": 0.0064012464146431065,
+        "mean_delta": 3.5951641725382924e-05,
+        "max_abs_delta": 5.3046875,
+        "l1_delta": 1101.22265625,
+        "l2_delta": 23.704851785424548,
+        "relative_l2_to_reference": 0.04583229172948494,
+        "cosine_similarity": 0.9989505671931898
+      },
+      "worst_element": {
+        "channel": 33,
+        "voxel_x": 13,
+        "voxel_y": 234,
+        "reference": 5.3046875,
+        "candidate": 0.0,
+        "delta": -5.3046875
+      },
+      "changed_at_duplicate_coordinates": 9,
+      "changed_at_other_coordinates": 206
+    },
+    "hardware_vs_max": {
+      "coordinates": {
+        "total": 214272,
+        "reference_nonzero": 15217,
+        "candidate_nonzero": 15212,
+        "nonzero_union": 15217,
+        "nonzero_intersection": 15212,
+        "nonzero_mask_iou": 0.9996714201222318,
+        "changed": 243,
+        "changed_percent_of_grid": 0.11340725806451613,
+        "changed_percent_of_nonzero_union": 1.5968982059538674,
+        "mean_cosine_both_nonzero": 0.9991833100139111,
+        "cosine_valid_coordinates": 15212
+      },
+      "nonzero_scope": {
+        "elements": 973888,
+        "changed_elements": 6508,
+        "changed_percent": 0.6682493264112506,
+        "increased_elements": 4750,
+        "decreased_elements": 1758,
+        "reference_nonzero_elements": 506373,
+        "candidate_nonzero_elements": 508211,
+        "mae": 0.0012096207738980253,
+        "mse": 0.0006273641390141483,
+        "rmse": 0.025047238151423967,
+        "mean_delta": 0.0006051974469856903,
+        "max_abs_delta": 5.3046875,
+        "l1_delta": 1178.03515625,
+        "l2_delta": 24.718058309992937,
+        "relative_l2_to_reference": 0.04779128212674991,
+        "cosine_similarity": 0.9988593195741373
+      },
+      "all_scope": {
+        "elements": 13713408,
+        "changed_elements": 6508,
+        "changed_percent": 0.04745720392771804,
+        "increased_elements": 4750,
+        "decreased_elements": 1758,
+        "reference_nonzero_elements": 506373,
+        "candidate_nonzero_elements": 508211,
+        "mae": 8.590389465915402e-05,
+        "mse": 4.4553651916154684e-05,
+        "rmse": 0.006674852201821003,
+        "mean_delta": 4.297943525416877e-05,
+        "max_abs_delta": 5.3046875,
+        "l1_delta": 1178.03515625,
+        "l2_delta": 24.718058309992937,
+        "relative_l2_to_reference": 0.04779128212674991,
+        "cosine_similarity": 0.9988593195741373
+      },
+      "worst_element": {
+        "channel": 33,
+        "voxel_x": 13,
+        "voxel_y": 234,
+        "reference": 5.3046875,
+        "candidate": 0.0,
+        "delta": -5.3046875
+      },
+      "changed_at_duplicate_coordinates": 37,
+      "changed_at_other_coordinates": 206
+    },
+    "latest_vs_max": {
+      "coordinates": {
+        "total": 214272,
+        "reference_nonzero": 15212,
+        "candidate_nonzero": 15212,
+        "nonzero_union": 15212,
+        "nonzero_intersection": 15212,
+        "nonzero_mask_iou": 1.0,
+        "changed": 37,
+        "changed_percent_of_grid": 0.017267771804062127,
+        "changed_percent_of_nonzero_union": 0.24322902971338417,
+        "mean_cosine_both_nonzero": 0.9998599478349389,
+        "cosine_valid_coordinates": 15212
+      },
+      "nonzero_scope": {
+        "elements": 973568,
+        "changed_elements": 280,
+        "changed_percent": 0.028760189324217724,
+        "increased_elements": 280,
+        "decreased_elements": 0,
+        "reference_nonzero_elements": 508114,
+        "candidate_nonzero_elements": 508211,
+        "mae": 9.899154450433869e-05,
+        "mse": 5.8994398535849577e-05,
+        "rmse": 0.007680781114955014,
+        "mean_delta": 9.899154450433869e-05,
+        "max_abs_delta": 1.28125,
+        "l1_delta": 96.375,
+        "l2_delta": 7.57859212477819,
+        "relative_l2_to_reference": 0.014643588491536711,
+        "cosine_similarity": 0.9998928277439009
+      },
+      "all_scope": {
+        "elements": 13713408,
+        "changed_elements": 280,
+        "changed_percent": 0.0020417973416965354,
+        "increased_elements": 280,
+        "decreased_elements": 0,
+        "reference_nonzero_elements": 508114,
+        "candidate_nonzero_elements": 508211,
+        "mae": 7.0277935287858425e-06,
+        "mse": 4.188241069889411e-06,
+        "rmse": 0.002046519257150885,
+        "mean_delta": 7.0277935287858425e-06,
+        "max_abs_delta": 1.28125,
+        "l1_delta": 96.375,
+        "l2_delta": 7.57859212477819,
+        "relative_l2_to_reference": 0.014643588491536711,
+        "cosine_similarity": 0.9998928277439009
+      },
+      "worst_element": {
+        "channel": 12,
+        "voxel_x": 36,
+        "voxel_y": 303,
+        "reference": 0.01171875,
+        "candidate": 1.29296875,
+        "delta": 1.28125
+      },
+      "changed_at_duplicate_coordinates": 37,
+      "changed_at_other_coordinates": 0
+    }
+  }
+}

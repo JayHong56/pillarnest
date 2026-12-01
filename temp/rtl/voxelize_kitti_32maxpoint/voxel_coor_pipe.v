@@ -700,8 +700,8 @@ module voxel_coor_pipe #(
     // end
 
     wire test_coor = (point_y_fix20_data == 20'h15c28);
-    reg [VOXEL_WIDTH-1:0] voxel_x_test = 11'd1;
-    reg [VOXEL_WIDTH-1:0] voxel_y_test = 11'd433;
+    reg [VOXEL_WIDTH-1:0] voxel_x_test = 11'd38;
+    reg [VOXEL_WIDTH-1:0] voxel_y_test = 11'd247;
 
     wire test_reg = (single_voxel_x == voxel_x_test) && (single_voxel_y == voxel_y_test);
     wire test_vector = (bram_voxelpoint_addr == 9'd80) && ((bram_voxelpoint_bwen == 80'h000000000000000000ff));

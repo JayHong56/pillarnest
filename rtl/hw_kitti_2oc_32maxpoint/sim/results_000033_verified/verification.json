@@ -1,0 +1,47 @@
+{
+  "source_and_input_hashes_verified": true,
+  "hardware_bin_to_npy": {
+    "hardware_bin": "/mnt/e/verilog/board/lwIP/lwIP/outputs/000033_pseudo_image.bin",
+    "sha256": "12fff7cf14e1a9294f6674f3b838e1897849d9ef848091cbe9425893b5771e40",
+    "conversion": "HWC little-endian signed int16 / 256 -> CHW float32",
+    "values_checked": 13713408,
+    "differing_values": 0
+  },
+  "difference_classification": {
+    "changed_coordinate_classes": {
+      "single_output": 152,
+      "multiple_outputs": 3
+    },
+    "hardware_values_absent_from_all_outputs_at_same_coordinate": 5136,
+    "coordinates_with_absent_values": 155,
+    "worst_example": {
+      "channel": 33,
+      "voxel_x": 13,
+      "voxel_y": 234,
+      "reference": 5.3046875,
+      "candidate": 2.57421875,
+      "delta": -2.73046875,
+      "all_pfn_outputs_at_coordinate": [
+        {
+          "pt_cnt": 32,
+          "value": 2.57421875
+        }
+      ]
+    }
+  },
+  "previous_run": {
+    "latest": {
+      "previous_file": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/pseudo_image_runs_000033_life150/latest/000033_pseudo_image/pseudo_image_64ch.npy",
+      "npy_bytes_identical": true,
+      "ordered_pfn_vectors_and_coordinates_identical": true
+    },
+    "max": {
+      "previous_file": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/pseudo_image_runs_000033_life150/max/000033_pseudo_image/pseudo_image_64ch.npy",
+      "npy_bytes_identical": true,
+      "ordered_pfn_vectors_and_coordinates_identical": true
+    }
+  },
+  "two_run_check": {
+    "latest_and_max_raw_captures_identical": true
+  }
+}

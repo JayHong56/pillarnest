@@ -1,0 +1,31 @@
+{
+  "reduction": "latest",
+  "shape_chw": [
+    64,
+    496,
+    432
+  ],
+  "dtype": "float32",
+  "dequantization": "signed int16 / 256",
+  "channel_order": "channel c = data[16*c +: 16]",
+  "coordinate_mapping": "image[c, voxel_y, voxel_x]; no axis flip",
+  "records": 15301,
+  "unique_coordinates": 15217,
+  "duplicate_records": 84,
+  "value_min": 0.0,
+  "value_max": 15.0703125,
+  "frame_id": "000033",
+  "simulator": "verilator",
+  "input_files": {
+    "POINTS_FILE": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/sim_inputs/000033/points_sim_bin.txt",
+    "WEIGHT_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_weight.mem",
+    "BIAS_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/pfn_bias.mem",
+    "BIAS_RELU_FILE": "/mnt/e/mmdetection3d/my_output_parameters/pfn_layer_fused_int_kitti_hardware/bias_relu.mem"
+  },
+  "input_points": 109347,
+  "simulation": {
+    "complete": true,
+    "records": 15301,
+    "time_ns": 1224627.5
+  }
+}

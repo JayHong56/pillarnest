@@ -381,7 +381,7 @@ module pfn_layer #(
                     m_axis_pfn_voxel_x <= st3_voxel_x;
                     m_axis_pfn_voxel_y <= st3_voxel_y;
 
-                    // 先输出前面已经累积在 max_pool_regs 中的通道。
+                    // 先[输出]前面已经累积在 max_pool_regs 中的通道。
                     // 如果该 voxel 有 padding zero 点，最终输出时才额外和 ReLU(bias) 比一次，
                     // 等效于软件中 padding zero 点参与 torch.max(x, dim=1)。
                     for (oc = 0; oc < LAST_CHUNK_BASE; oc = oc + 1) begin
@@ -469,7 +469,7 @@ module pfn_layer #(
     // 仿真测试探针区
     // =======================================================
 `ifndef SYNTHESIS
-    wire test_pfn = s_axis_pfe_voxel_y == 11'sd141 && s_axis_pfe_voxel_x == 11'sd87;
+    wire test_pfn = s_axis_pfe_voxel_y == 11'sd38 && s_axis_pfe_voxel_x == 11'sd247;
     integer csv_fd;
     integer pfe_csv_fd;
     integer pfe_i;

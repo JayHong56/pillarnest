@@ -1,0 +1,9 @@
+{
+  "hardware_bin": "/mnt/e/verilog/board/lwIP/lwIP/outputs/000033_pseudo_image.bin",
+  "hardware_bin_sha256": "12fff7cf14e1a9294f6674f3b838e1897849d9ef848091cbe9425893b5771e40",
+  "hardware_npy": "/mnt/e/verilog/board/lwIP/lwIP/outputs_img/000033_pseudo_image/pseudo_image_64ch.npy",
+  "hardware_npy_sha256": "ad17f4d99437121c904dd50829bfcbd757a43faa0e44f20a2cf17dffc56dffb3",
+  "conversion": "HWC int16 little endian / 256 -> CHW float32",
+  "values_checked": 13713408,
+  "differing_values": 0
+}

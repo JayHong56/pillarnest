@@ -1,0 +1,9 @@
+{
+  "source": "/mnt/e/mmdetection3d/data/kitti/training/velodyne_resorted/000033.bin",
+  "output": "/home/user/pillarnest/temp/rtl/voxelize_kitti_32maxpoint/sim_inputs/000033/points_sim_bin.txt",
+  "source_bytes": 1749552,
+  "points": 109347,
+  "source_sha256": "a4e977084b65e66dc668e1560c517a3d5e8d4cac09600fd2c9e8df3d5cb6562f",
+  "packing": "little-endian float32 XYZI -> {x,y,z,intensity}, x at bits 127:96",
+  "point_order": "unchanged"
+}
